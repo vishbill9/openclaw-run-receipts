@@ -35,7 +35,9 @@ test('email subject is ASCII and short', () => {
   assert.match(body, /written by your OpenClaw agent/);
 });
 test('triage reads JSON reply or plain text', () => {
-  assert.strictEqual(pickText('{"reply":" hi "}'), 'hi');
-  assert.strictEqual(pickText('plain'), 'plain');
+  assert.strictEqual(pickText(JSON.stringify({ status: 'ok', result: { payloads: [{ text: ' hi ' }] } })), 'hi');
+  assert.strictEqual(pickText(JSON.stringify({ status: 'ok', result: { meta: { finalAssistantVisibleText: 'm' } } })), 'm');
+  assert.strictEqual(pickText(JSON.stringify({ status: 'error', result: { payloads: [{ text: 'x' }] } })), '');
+  assert.strictEqual(pickText('not json'), '');
   assert.match(prompt('x', { status: 'error', error: 'boom' }), /Do not run any tools/);
 });

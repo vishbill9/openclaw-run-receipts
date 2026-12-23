@@ -19,25 +19,27 @@ function prompt(name, e) {
   ].filter(Boolean).join('\n');
 }
 
+// `openclaw agent --json` returns { status, result: { payloads: [{ text }], meta: {...} } }.
 function pickText(out) {
-  try {
-    const j = JSON.parse(out);
-    return String(j.reply || j.text || j.result || j.output || j.message || '').trim() || out.trim();
-  } catch (_) {
-    return out.trim();
-  }
+  let j;
+  try { j = JSON.parse(out); } catch (_) { return ''; }
+  if (j.status && j.status !== 'ok') return '';
+  const r = j.result || {};
+  const fromPayloads = (r.payloads || []).map((p) => p && p.text).filter(Boolean).join('\n');
+  const text = fromPayloads || (r.meta && r.meta.finalAssistantVisibleText) || '';
+  return String(text).trim();
 }
 
 function triage(name, e) {
   const bin = process.env.OPENCLAW_BIN || 'openclaw';
   const agent = process.env.RECEIPTS_TRIAGE_AGENT || 'main';
+  const args = ['agent', '--agent', agent,
+    '--session-key', `agent:${agent}:run-receipts-triage`,
+    '--timeout', '120', '--json', '--message', prompt(name, e)];
+  // Optional model override, e.g. a cheap non-reasoning model just for triage.
+  if (process.env.RECEIPTS_TRIAGE_MODEL) args.push('--model', process.env.RECEIPTS_TRIAGE_MODEL);
   try {
-    const out = execFileSync(bin, [
-      'agent', '--agent', agent,
-      '--session-key', `agent:${agent}:run-receipts-triage`,
-      '--thinking', 'low', '--timeout', '120', '--json',
-      '--message', prompt(name, e),
-    ], { encoding: 'utf8', maxBuffer: 1e7, timeout: 150000 });
+    const out = execFileSync(bin, args, { encoding: 'utf8', maxBuffer: 1e7, timeout: 150000 });
     return pickText(out).slice(0, 2000);
   } catch (err) {
     return '';

@@ -30,5 +30,5 @@ else if (/^agent /.test(args)) {
   const text = /unable to log in/.test(msg)
     ? 'The agent reached the login page but every sign-in attempt sent it back to the same page, so it never saw the traffic numbers. Most likely the site changed its login form or a security plugin is rejecting the automated browser. Check the security plugin login log for this server first.'
     : 'The leads page address returned 404, which usually means the plugin that owns that admin page was updated and renamed it. Open the plugin menu in the site admin and update the page name in the leads script.';
-  out({ reply: text });
+  out({ runId: 'demo', status: 'ok', result: { payloads: [{ text }], meta: { finalAssistantVisibleText: text } } });
 } else { console.error('fake openclaw: unsupported: ' + args); process.exit(2); }

@@ -15,6 +15,7 @@
 //   RECEIPTS_TZ          time zone for times in the email (default: UTC)
 //   RECEIPTS_TRIAGE      1 = ask an agent to explain failures (default: 0)
 //   RECEIPTS_TRIAGE_AGENT  agent id for triage (default: main)
+//   RECEIPTS_TRIAGE_MODEL  model override for triage (optional)
 //   OPENCLAW_BIN         openclaw binary (default: openclaw)
 //   DRY_RUN              1 = print the emails instead of sending them
 

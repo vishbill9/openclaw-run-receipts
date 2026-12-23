@@ -84,15 +84,19 @@ The first run only records the current time, so you don't get your whole history
 | `RECEIPTS_TZ` | `UTC` | time zone for times in emails |
 | `RECEIPTS_TRIAGE` | `1` from install.sh | `1` = agent explains failed runs |
 | `RECEIPTS_TRIAGE_AGENT` | `main` | which agent explains them |
+| `RECEIPTS_TRIAGE_MODEL` | (agent default) | model override for triage, e.g. a cheap non-reasoning model |
 | `RECEIPTS_SKIP` | `^(heartbeat.*\|openclaw-run-receipts)$` | job names that never get receipts |
 | `RECEIPTS_BACKUP_GLOB` | (off) | backup files to check for age |
 | `RECEIPTS_DISK_PATH` | `/` | disk to watch |
 | `DRY_RUN` | `0` | `1` = print instead of send |
 
+Tip: if your default model is a reasoning-only model, triage can come back empty. Set `RECEIPTS_TRIAGE_MODEL` to a non-reasoning model (I use `ollama-cloud/deepseek-v4.1-flash:1214`). If triage fails for any reason, the receipt still goes out without it.
+
 There is also an OpenClaw skill in `skill/SKILL.md` so your agent can answer "did my automation run?" the same way.
 
 ## Disclosures
 
+- Tested on OpenClaw 2026.12.13 (Docker on a small VPS): the agent triage step returned a real explanation for a made-up failed run in about 15 seconds.
 - Built during the OpenClaw Challenge Round 2 (Dec 2026). An earlier private version ran on my own server from Dec 19; this repo is a clean rewrite with settings, tests, the agent triage step and a demo.
 - Failure explanations use whatever model your OpenClaw agent is set to. On my server that is Ollama Cloud (Nemotron 3 Super, DeepSeek V4.1 Flash as fallback), which bills per token; a triage call is a few hundred tokens.
 - Uses himalaya for sending mail. No other third-party code.

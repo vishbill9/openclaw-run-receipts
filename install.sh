@@ -11,6 +11,7 @@ command -v jq >/dev/null || echo "Note: jq is missing; the health check needs it
 
 set -- --command-env "RECEIPTS_TO=$RECEIPTS_TO" --command-env "RECEIPTS_TZ=$TZ_NAME" \
        --command-env "RECEIPTS_TRIAGE=${RECEIPTS_TRIAGE:-1}"
+[ -n "$RECEIPTS_TRIAGE_MODEL" ] && set -- "$@" --command-env "RECEIPTS_TRIAGE_MODEL=$RECEIPTS_TRIAGE_MODEL"
 [ -n "$RECEIPTS_BACKUP_GLOB" ] && set -- "$@" --command-env "RECEIPTS_BACKUP_GLOB=$RECEIPTS_BACKUP_GLOB"
 
 openclaw cron add --name openclaw-run-receipts \
