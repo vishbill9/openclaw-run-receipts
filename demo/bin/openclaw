@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+// Fake `openclaw` CLI for the demo and tests. Returns made-up jobs and runs.
+// Nothing here talks to a real server or model.
+const args = process.argv.slice(2).join(' ');
+const now = Date.now(), m = 60000;
+const jobs = [
+  { id: 'j1', name: 'daily-blog-drafts', enabled: true, state: { lastRunStatus: 'ok' } },
+  { id: 'j2', name: 'weekly-traffic-report', enabled: true, state: { lastRunStatus: 'ok' } },
+  { id: 'j3', name: 'leads-check', enabled: true, state: { lastRunStatus: 'error', lastError: 'HTTP 404 on admin page' } },
+  { id: 'j4', name: 'nightly-backup', enabled: true, state: { lastRunStatus: 'ok' } },
+  { id: 'j5', name: 'heartbeat-main', enabled: true, state: { lastRunStatus: 'ok' } },
+];
+const runs = [
+  { action: 'finished', jobId: 'j4', status: 'ok', runAtMs: now - 95*m, ts: now - 93*m, durationMs: 147000,
+    summary: 'Backup created: openclaw-backup-2026-12-23.tar.gz (1.6 GB). Kept the newest 7 copies.' },
+  { action: 'finished', jobId: 'j5', status: 'ok', runAtMs: now - 60*m, ts: now - 60*m, durationMs: 2000, summary: 'HEARTBEAT_OK' },
+  { action: 'finished', jobId: 'j1', status: 'ok', runAtMs: now - 50*m, ts: now - 44*m, durationMs: 352000,
+    summary: 'Drafted 5 blog posts (742-910 words each) and saved them as WordPress drafts for review.' },
+  { action: 'finished', jobId: 'j2', status: 'ok', runAtMs: now - 30*m, ts: now - 24*m, durationMs: 371000,
+    summary: 'I was unable to log in to the site dashboard: the login page kept reloading. No email was sent.' },
+  { action: 'finished', jobId: 'j3', status: 'error', runAtMs: now - 12*m, ts: now - 11*m, durationMs: 9000,
+    error: 'GET /wp-admin/admin.php?page=example-leads returned 404', summary: '' },
+];
+const out = (o) => process.stdout.write(JSON.stringify(o));
+if (/^cron list/.test(args)) out({ jobs });
+else if (/^cron runs/.test(args)) out({ entries: runs });
+else if (/^health/.test(args)) process.exit(0);
+else if (/^agent /.test(args)) {
+  const msg = process.argv[process.argv.indexOf('--message') + 1] || '';
+  const text = /unable to log in/.test(msg)
+    ? 'The agent reached the login page but every sign-in attempt sent it back to the same page, so it never saw the traffic numbers. Most likely the site changed its login form or a security plugin is rejecting the automated browser. Check the security plugin login log for this server first.'
+    : 'The leads page address returned 404, which usually means the plugin that owns that admin page was updated and renamed it. Open the plugin menu in the site admin and update the page name in the leads script.';
+  out({ reply: text });
+} else { console.error('fake openclaw: unsupported: ' + args); process.exit(2); }

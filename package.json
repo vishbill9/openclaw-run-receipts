@@ -1,0 +1,11 @@
+{
+  "name": "openclaw-run-receipts",
+  "version": "1.0.0",
+  "description": "One plain email for every finished OpenClaw automation run, with an agent-written explanation when a run fails.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "sh demo/run-demo.sh"
+  },
+  "engines": { "node": ">=18" }
+}
