@@ -96,7 +96,7 @@ There is also an OpenClaw skill in `skill/SKILL.md` so your agent can answer "di
 
 ## Disclosures
 
-- Tested on OpenClaw 2026.12.13 (Docker on a small VPS): the agent triage step returned a real explanation for a made-up failed run in about 15 seconds.
+- Tested on OpenClaw 2026.12.13 (Docker on a small VPS): the agent triage step returned a real explanation for a made-up failed run in under 30 seconds.
 - Built during the OpenClaw Challenge Round 2 (Dec 2026). An earlier private version ran on my own server from Dec 19; this repo is a clean rewrite with settings, tests, the agent triage step and a demo.
 - Failure explanations use whatever model your OpenClaw agent is set to. On my server that is Ollama Cloud (Nemotron 3 Super, DeepSeek V4.1 Flash as fallback), which bills per token; a triage call is a few hundred tokens.
 - Uses himalaya for sending mail. No other third-party code.
